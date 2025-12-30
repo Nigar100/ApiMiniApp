@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ApiMiniApp.Controllers
+  
 {
     [Route("api/[controller]")]
     [ApiController]

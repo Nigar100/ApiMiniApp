@@ -12,7 +12,9 @@ namespace ApiMiniApp.Data
         public DbSet<Category> Categories { get; set; } = null!;
         public DbSet<Event> Events { get; set; } = null!;
         public DbSet<Organizer> Organizers { get; set; } = null!;
+        public DbSet<Ticket> Tickets { get; set; } = null!;
     }
 }
+
 
 
