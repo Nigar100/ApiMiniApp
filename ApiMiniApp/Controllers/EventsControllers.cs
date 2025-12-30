@@ -8,29 +8,53 @@ namespace ApiMiniApp.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class EventsControllers (AppDbContext dbContext) : ControllerBase
+public class EventsController : ControllerBase
 {
-    [HttpGet]
-    public async Task<IActionResult> GetCategories()
+    private readonly AppDbContext _dbContext;
+
+    public EventsController(AppDbContext dbContext)
     {
-        var categories = await dbContext.Categories.ToListAsync();
-        return Ok(categories);
+        _dbContext = dbContext;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetEvents()
+    {
+        var events = await _dbContext.Events.ToListAsync();
+        return Ok(events);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetEvent(int id)
+    {
+        var evt = await _dbContext.Events.FindAsync(id);
+        if (evt == null) return NotFound();
+        return Ok(evt);
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateEvent(CreateEventsDto eventsDto)
+    public async Task<IActionResult> CreateEvent([FromBody] CreateEventsDto dto)
     {
-        var newEvent = new Category
-        {
-            Name = eventsDto.Name
-        };
-        dbContext.Categories.Add(newEvent);
-        await dbContext.SaveChangesAsync();
+        if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        return CreatedAtAction(
-            nameof(GetCategories),
-            new { id = newEvent.Id },
-            newEvent);
+        if (dto.Date <= DateTime.UtcNow)
+        {
+            return BadRequest("Date must be in the future.");
+        }
+
+        var newEvent = new Event
+        {
+            Title = dto.Title,
+            Description = dto.Description,
+            Date = dto.Date,
+            Location = dto.Location,
+            BannerImageUrl = dto.BannerImageUrl
+        };
+
+        _dbContext.Events.Add(newEvent);
+        await _dbContext.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetEvent), new { id = newEvent.Id }, newEvent);
     }
 }
 
